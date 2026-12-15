@@ -42,3 +42,117 @@ button {
     position: relative;
     z-index: 1;
 }
+
+.home-screen {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 75% 42%, rgba(32, 113, 163, 0.2), transparent 38%),
+        radial-gradient(ellipse at 18% 82%, rgba(29, 65, 125, 0.18), transparent 40%),
+        linear-gradient(145deg, #07111f, #091a2c 55%, #07111f);
+}
+
+.home-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.5;
+    background-image:
+        radial-gradient(1px 1px at 14% 22%, #d8f4ff 99%, transparent),
+        radial-gradient(1px 1px at 72% 18%, #d8f4ff 99%, transparent),
+        radial-gradient(2px 2px at 83% 73%, #7ed6ff 99%, transparent),
+        radial-gradient(1px 1px at 31% 76%, #d8f4ff 99%, transparent),
+        radial-gradient(1px 1px at 56% 48%, #d8f4ff 99%, transparent);
+    background-size: 390px 320px;
+}
+
+.home-screen__panel {
+    width: min(100%, 42rem);
+    padding: clamp(2rem, 7vw, 4.5rem);
+    border: 1px solid var(--space-line);
+    background: linear-gradient(145deg, rgba(13, 25, 43, 0.94), rgba(7, 17, 31, 0.86));
+    box-shadow: 0 24px 100px rgba(0, 0, 0, 0.4), inset 0 0 48px rgba(57, 185, 255, 0.04);
+    backdrop-filter: blur(18px);
+}
+
+.home-screen__eyebrow {
+    color: var(--space-cyan);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.home-screen__panel h1 {
+    margin: 1.25rem 0 1rem;
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+
+.home-screen__panel p {
+    max-width: 32rem;
+    margin: 0;
+    color: #b7c8df;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.home-screen__button {
+    min-height: 3.25rem;
+    margin-top: 2rem;
+    padding: 0.85rem 1.5rem;
+    border: 1px solid var(--space-cyan);
+    background: linear-gradient(110deg, #39b9ff, #7ed6ff);
+    color: #04111e;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: filter 140ms ease, transform 140ms ease;
+}
+
+.home-screen__button:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.home-screen__button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.home-screen__note {
+    display: block;
+    margin-top: 1rem;
+    color: var(--space-muted);
+    font-size: 0.78rem;
+}
+
+.home-screen__panel .home-screen__error {
+    margin-top: 1rem;
+    color: #ff9a9a;
+}
+
+.home-screen__status {
+    color: var(--space-cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 520px) {
+    .home-screen {
+        padding: 1rem;
+    }
+
+    .home-screen__panel {
+        padding: 2rem 1.5rem;
+    }
+}
