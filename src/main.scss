@@ -147,6 +147,56 @@ button {
     text-transform: uppercase;
 }
 
+.game-actions {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 110;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding: 0.8rem;
+}
+
+.game-actions button {
+    border: 1px solid var(--space-line);
+    border-radius: 0.25rem;
+    padding: 0.55rem 0.85rem;
+    background: rgba(13, 25, 43, 0.94);
+    color: #dceeff;
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+}
+
+.game-actions button:hover:not(:disabled) {
+    border-color: var(--space-cyan);
+    background: var(--space-panel-soft);
+}
+
+.game-actions button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.game-actions .game-actions__delete {
+    color: #ffb0a7;
+    border-color: rgba(255, 154, 154, 0.5);
+}
+
+.game-actions__error {
+    max-width: 20rem;
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid rgba(255, 154, 154, 0.45);
+    border-radius: 0.25rem;
+    background: rgba(40, 12, 19, 0.95);
+    color: #ffb0a7;
+    font-size: 0.75rem;
+}
+
 @media (max-width: 520px) {
     .home-screen {
         padding: 1rem;
@@ -154,5 +204,9 @@ button {
 
     .home-screen__panel {
         padding: 2rem 1.5rem;
+    }
+
+    .game-actions {
+        flex-wrap: wrap;
     }
 }

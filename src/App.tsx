@@ -11,6 +11,7 @@ function App() {
     const [gameCheckToken, setGameCheckToken] = useState(0);
     const [gameError, setGameError] = useState<string | null>(null);
     const [isCreatingGame, setIsCreatingGame] = useState(false);
+    const [isDeletingGame, setIsDeletingGame] = useState(false);
     const [selectedStar, setSelectedStar] = useState<Star | null>(null);
     const [selectedStarShowsPlanets, setSelectedStarShowsPlanets] = useState(true);
     const [empires, setEmpires] = useState<Empire[]>([])
@@ -19,10 +20,21 @@ function App() {
     const [ships, setShips] = useState<Ship[]>([])
     const [selectedShipName, setSelectedShipName] = useState<string | null>(null)
     const [starmap, setStarmap] = useState<Star[]>([])
+
     const handleSelectedStar = (star: Star | null, showPlanets = false) => {
         setSelectedStar(star)
         setSelectedStarShowsPlanets(star !== null && showPlanets)
     }
+
+    const clearGameState = () => {
+        setSelectedStar(null);
+        setSelectedStarShowsPlanets(false);
+        setEmpires([]);
+        setShips([]);
+        setSelectedShipName(null);
+        setStarmap([]);
+        setTurn(0);
+    };
 
     useEffect(() => {
         let isCancelled = false;
@@ -133,6 +145,10 @@ function App() {
     }, [gameStatus, refreshToken]);
 
     const createNewGame = async () => {
+        if (gameStatus === "active" && !window.confirm("Start a new game? Your current game will be replaced.")) {
+            return;
+        }
+
         setIsCreatingGame(true);
         setGameError(null);
         try {
@@ -147,12 +163,43 @@ function App() {
             if (!response.ok) {
                 throw new Error(result.error ?? `Request failed: ${response.status}`);
             }
+            clearGameState();
             setGameStatus("active");
+            setRefreshToken((token) => token + 1);
         } catch (error) {
             console.error("Error creating a game:", error);
             setGameError(error instanceof Error ? error.message : "Unable to create a game");
         } finally {
             setIsCreatingGame(false);
+        }
+    };
+
+    const deleteCurrentGame = async () => {
+        if (!window.confirm("Delete your current game? This cannot be undone.")) {
+            return;
+        }
+
+        setIsDeletingGame(true);
+        setGameError(null);
+        try {
+            const response = await apiFetch(`${API_BASE_URL}/games/current`, { method: "DELETE" });
+            const responseText = await response.text();
+            let result: { error?: string } = {};
+            try {
+                result = JSON.parse(responseText) as { error?: string };
+            } catch {
+                throw new Error(`Game service returned an unexpected response (${response.status})`);
+            }
+            if (!response.ok) {
+                throw new Error(result.error ?? `Request failed: ${response.status}`);
+            }
+            clearGameState();
+            setGameStatus("not-created");
+        } catch (error) {
+            console.error("Error deleting the current game:", error);
+            setGameError(error instanceof Error ? error.message : "Unable to delete the current game");
+        } finally {
+            setIsDeletingGame(false);
         }
     };
 
@@ -219,12 +266,11 @@ function App() {
                 <section className="home-screen__panel">
                     <span className="home-screen__eyebrow">King of the Galaxy · Command System</span>
                     <h1>Your galaxy<br />starts here.</h1>
-                    <p>Chart an unclaimed frontier, build your empire, and shape the stars. Your game is tied to this browser.</p>
+                    <p>Chart an unclaimed frontier, build your empire, and shape the stars.</p>
                     {gameError && <p className="home-screen__error" role="alert">{gameError}</p>}
                     <button className="home-screen__button" type="button" disabled={isCreatingGame} onClick={() => void createNewGame()}>
                         {isCreatingGame ? "Generating your galaxy..." : "Create new game"}
                     </button>
-                    <span className="home-screen__note">A unique game will be created for this browser.</span>
                 </section>
             </main>
         );
@@ -232,6 +278,15 @@ function App() {
 
     return (
         <>
+            <nav className="game-actions" aria-label="Game actions">
+                {gameError && <p className="game-actions__error" role="alert">{gameError}</p>}
+                <button type="button" disabled={isCreatingGame || isDeletingGame} onClick={() => void createNewGame()}>
+                    {isCreatingGame ? "Starting..." : "Start new game"}
+                </button>
+                <button className="game-actions__delete" type="button" disabled={isCreatingGame || isDeletingGame} onClick={() => void deleteCurrentGame()}>
+                    {isDeletingGame ? "Deleting..." : "Delete game"}
+                </button>
+            </nav>
             <Starmap
                 setSelectedStar={handleSelectedStar}
                 empires={empires}
